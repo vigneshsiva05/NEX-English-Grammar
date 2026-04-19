@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEC Daily Hunt – Grammar Quiz</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0f1c36;--navy2:#162240;--gold:#c9a84c;--gold2:#e8c96a;
+  --cream:#fdf7e9;--cream2:#f3e8c8;--red:#b83232;--green:#1c7a4a;
+  --white:#fff;--text:#1a1205;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--navy);font-family:'Lora',serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(201,168,76,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(201,168,76,.04) 1px,transparent 1px);background-size:48px 48px;pointer-events:none;}
+body::after{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 60% 50% at 15% 10%,rgba(201,168,76,.07) 0%,transparent 70%),radial-gradient(ellipse 50% 60% at 85% 90%,rgba(201,168,76,.05) 0%,transparent 70%);pointer-events:none;}
+.site-header{position:relative;z-index:10;background:linear-gradient(180deg,#070e1e 0%,var(--navy2) 100%);border-bottom:2px solid var(--gold);padding:18px 20px 14px;text-align:center;}
+.nec-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px;}
+.nec-emblem{width:40px;height:40px;border:2px solid var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:10px;font-weight:900;color:var(--gold);}
+.nec-title{font-family:'Playfair Display',serif;font-size:clamp(16px,4vw,24px);font-weight:900;color:var(--white);}
+.nec-title span{color:var(--gold);}
+.nec-sub{font-size:10px;letter-spacing:3px;color:rgba(255,255,255,.3);text-transform:uppercase;}
+.hunt-pill{display:inline-flex;align-items:center;gap:8px;background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.35);border-radius:20px;padding:4px 14px;margin-top:8px;}
+.hunt-pill .dot{width:7px;height:7px;border-radius:50%;background:var(--gold);animation:pulse 1.8s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1);}50%{opacity:.5;transform:scale(.8);}}
+.hunt-pill span{font-size:11px;letter-spacing:2px;color:var(--gold);text-transform:uppercase;font-weight:600;}
+.user-bar{display:none;background:rgba(0,0,0,.25);border-bottom:1px solid rgba(201,168,76,.15);padding:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.user-bar.show{display:flex;}
+.user-info{display:flex;align-items:center;gap:8px;}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);color:var(--navy);font-family:'Playfair Display',serif;font-size:14px;font-weight:900;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.user-name{font-size:13px;color:var(--white);font-weight:600;}
+.user-roll{font-size:11px;color:rgba(255,255,255,.4);margin-left:4px;}
+.bar-btns{display:flex;gap:8px;}
+.bar-btn{background:transparent;border:1px solid rgba(201,168,76,.3);color:var(--gold);font-size:11px;letter-spacing:1px;padding:5px 12px;border-radius:3px;cursor:pointer;font-family:'Lora',serif;transition:all .2s;}
+.bar-btn:hover{background:rgba(201,168,76,.1);}
+.bar-btn.danger{border-color:rgba(184,50,50,.4);color:#e57373;}
+.bar-btn.danger:hover{background:rgba(184,50,50,.1);}
+.day-banner{background:linear-gradient(135deg,rgba(201,168,76,.15) 0%,rgba(201,168,76,.05) 100%);border-bottom:1px solid rgba(201,168,76,.2);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+.day-left{display:flex;align-items:center;gap:10px;}
+.day-num{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--gold);line-height:1;}
+.day-lbl{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;}
+.day-date{font-size:12px;color:rgba(255,255,255,.6);font-style:italic;margin-top:1px;}
+.streak-box{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.05);border:1px solid rgba(201,168,76,.2);border-radius:4px;padding:5px 12px;}
+.streak-box span{font-size:12px;color:var(--gold);}
+.streak-n{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;color:var(--gold2);}
+.prog-wrap{display:flex;align-items:center;gap:10px;padding:9px 16px;background:rgba(0,0,0,.2);border-bottom:1px solid rgba(201,168,76,.1);}
+.prog-bar{flex:1;height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:3px;transition:width .5s ease;width:0%;}
+.prog-txt{font-size:11px;color:var(--gold);letter-spacing:1px;white-space:nowrap;font-weight:600;}
+main{max-width:680px;margin:0 auto;padding:24px 14px 60px;position:relative;z-index:1;}
+/* LOGIN */
+.login-screen{animation:fadeUp .4s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:none;}}
+.login-card{background:var(--cream);border-radius:8px;border:1px solid var(--gold);box-shadow:0 12px 48px rgba(0,0,0,.5);overflow:hidden;}
+.login-head{background:linear-gradient(135deg,var(--navy) 0%,#1b2d5a 100%);padding:22px 20px;text-align:center;border-bottom:2px solid var(--gold);}
+.login-head h2{font-family:'Playfair Display',serif;color:var(--white);font-size:20px;margin-bottom:4px;}
+.login-head p{font-size:12px;color:rgba(255,255,255,.45);letter-spacing:1px;font-style:italic;}
+.login-body{padding:28px 24px;}
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#7a6a3a;margin-bottom:7px;font-weight:600;}
+.field input{width:100%;padding:12px 14px;border:2px solid #ddd0a8;border-radius:4px;font-family:'Lora',serif;font-size:15px;color:var(--text);background:#fff;outline:none;transition:border .2s;}
+.field input:focus{border-color:var(--gold);}
+.field input::placeholder{color:#c0b080;font-style:italic;}
+.login-btn{width:100%;padding:14px;background:linear-gradient(135deg,var(--navy) 0%,#1b2d5a 100%);color:var(--gold);border:2px solid var(--gold);font-family:'Playfair Display',serif;font-size:15px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:4px;transition:all .2s;margin-top:4px;}
+.login-btn:hover{background:var(--gold);color:var(--navy);}
+.login-err{display:none;background:#fdeaea;border:1px solid #f0b0b0;border-radius:3px;padding:9px 14px;font-size:13px;color:var(--red);margin-top:12px;text-align:center;}
+.login-err.show{display:block;}
+.login-note{text-align:center;font-size:12px;color:#9a8a5a;font-style:italic;margin-top:14px;line-height:1.6;}
+/* QUIZ */
+.quiz-card{background:var(--cream);border-radius:8px;border:1px solid var(--gold);box-shadow:0 12px 48px rgba(0,0,0,.5);overflow:hidden;animation:cardIn .4s cubic-bezier(.22,.68,0,1.2);}
+@keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(.97);}to{opacity:1;transform:none;}}
+.card-top{background:linear-gradient(135deg,var(--navy) 0%,#1b2d5a 100%);padding:13px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--gold);}
+.q-counter{font-family:'Playfair Display',serif;font-size:12px;color:var(--gold);letter-spacing:2px;}
+.cat-tag{background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.4);color:var(--gold2);font-size:9px;letter-spacing:2px;text-transform:uppercase;padding:3px 10px;border-radius:2px;}
+.q-body{padding:24px 20px 18px;}
+.q-text{font-family:'Playfair Display',serif;font-size:clamp(15px,3vw,19px);color:var(--navy);line-height:1.65;margin-bottom:4px;}
+.q-hint{font-size:11px;color:#9a8a5a;letter-spacing:1px;font-style:italic;margin-bottom:18px;}
+.options{display:flex;flex-direction:column;gap:8px;}
+.opt-btn{background:#fff;border:2px solid #ddd0a8;border-radius:5px;padding:12px 15px;text-align:left;cursor:pointer;font-family:'Lora',serif;font-size:14px;color:var(--text);display:flex;align-items:flex-start;gap:10px;transition:all .18s ease;line-height:1.55;}
+.opt-btn:hover:not(:disabled){border-color:var(--gold);background:#fffbf0;transform:translateX(4px);box-shadow:0 2px 12px rgba(201,168,76,.18);}
+.opt-lbl{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;border-radius:50%;background:var(--cream2);border:1.5px solid #c4b080;font-family:'Playfair Display',serif;font-size:11px;font-weight:700;color:#8a6e2a;flex-shrink:0;margin-top:1px;}
+.opt-btn.correct{background:#e6f7ed;border-color:var(--green);color:var(--green);}
+.opt-btn.correct .opt-lbl{background:var(--green);color:#fff;border-color:var(--green);}
+.opt-btn.wrong{background:#fdeaea;border-color:var(--red);color:var(--red);}
+.opt-btn.wrong .opt-lbl{background:var(--red);color:#fff;border-color:var(--red);}
+.opt-btn:disabled{cursor:default;transform:none;}
+.feedback{display:none;margin-top:16px;border-radius:5px;overflow:hidden;animation:fbIn .3s ease;}
+.feedback.show{display:block;}
+@keyframes fbIn{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:none;}}
+.fb-head{padding:9px 13px;display:flex;align-items:center;gap:7px;font-family:'Playfair Display',serif;font-size:13px;font-weight:700;}
+.feedback.ok .fb-head{background:var(--green);color:#fff;}
+.feedback.bad .fb-head{background:var(--red);color:#fff;}
+.fb-body{padding:12px 14px;font-size:13px;line-height:1.7;color:var(--text);}
+.feedback.ok .fb-body{background:#e6f7ed;border:1px solid #a0d4b4;border-top:none;}
+.feedback.bad .fb-body{background:#fdeaea;border:1px solid #eaafaf;border-top:none;}
+.rule-chip{display:block;margin-top:8px;padding:7px 11px;background:rgba(15,28,54,.07);border-left:3px solid var(--gold);border-radius:0 3px 3px 0;font-style:italic;font-size:12px;color:#4a3a1a;}
+.card-foot{padding:14px 20px 18px;border-top:1px solid #ddd0a8;display:flex;justify-content:flex-end;}
+.next-btn{background:linear-gradient(135deg,var(--navy) 0%,#1b2d5a 100%);color:var(--gold);border:2px solid var(--gold);padding:10px 28px;font-family:'Playfair Display',serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .2s;display:none;}
+.next-btn:hover{background:var(--gold);color:var(--navy);transform:translateY(-2px);box-shadow:0 4px 18px rgba(201,168,76,.4);}
+.next-btn.show{display:block;}
+/* RESULTS */
+.results{display:none;text-align:center;padding:36px 20px 20px;animation:cardIn .5s ease;}
+.results.show{display:block;}
+.res-ring{width:100px;height:100px;border-radius:50%;border:4px solid var(--gold);margin:0 auto 16px;display:flex;align-items:center;justify-content:center;background:rgba(201,168,76,.08);}
+.res-score{font-family:'Playfair Display',serif;font-size:34px;font-weight:900;color:var(--gold);}
+.res-denom{font-size:14px;color:rgba(201,168,76,.5);}
+.res-title{font-family:'Playfair Display',serif;font-size:24px;color:var(--white);margin-bottom:4px;}
+.res-title span{color:var(--gold);}
+.res-pct{font-size:12px;letter-spacing:3px;color:rgba(255,255,255,.4);margin-bottom:14px;text-transform:uppercase;}
+.grade{display:inline-block;padding:6px 22px;border-radius:3px;font-family:'Playfair Display',serif;font-size:15px;font-weight:700;margin-bottom:16px;}
+.grade.A{background:var(--green);color:#fff;}
+.grade.B{background:#1a6fa0;color:#fff;}
+.grade.C{background:#c47a1a;color:#fff;}
+.grade.D{background:var(--red);color:#fff;}
+.res-msg{color:rgba(255,255,255,.6);font-style:italic;font-size:13px;max-width:360px;margin:0 auto 22px;line-height:1.7;}
+.dot-row{display:flex;gap:7px;justify-content:center;margin-bottom:22px;}
+.rdot{width:32px;height:32px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:'Playfair Display',serif;font-size:12px;font-weight:700;}
+.rdot.c{background:var(--green);color:#fff;}
+.rdot.w{background:var(--red);color:#fff;}
+.tmrw-box{background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.3);border-radius:5px;padding:12px 16px;max-width:320px;margin:0 auto 20px;}
+.tmrw-box p{font-size:11px;letter-spacing:1.5px;color:var(--gold);text-transform:uppercase;margin-bottom:3px;}
+.tmrw-box span{font-size:13px;color:rgba(255,255,255,.6);font-style:italic;}
+.res-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.share-btn{background:var(--gold);color:var(--navy);border:none;padding:11px 28px;font-family:'Playfair Display',serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .2s;}
+.share-btn:hover{transform:translateY(-2px);box-shadow:0 6px 24px rgba(201,168,76,.45);}
+.hist-btn{background:transparent;color:var(--gold);border:2px solid var(--gold);padding:11px 28px;font-family:'Playfair Display',serif;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border-radius:3px;transition:all .2s;}
+.hist-btn:hover{background:rgba(201,168,76,.1);}
+/* COMPLETED */
+.completed{display:none;text-align:center;padding:44px 20px;animation:cardIn .5s ease;}
+.completed.show{display:block;}
+.check-icon{font-size:52px;margin-bottom:12px;}
+.comp-title{font-family:'Playfair Display',serif;font-size:22px;color:var(--white);margin-bottom:6px;}
+.comp-title span{color:var(--gold);}
+.comp-msg{font-size:13px;color:rgba(255,255,255,.5);font-style:italic;line-height:1.7;max-width:320px;margin:0 auto 18px;}
+.countdown-box{background:rgba(201,168,76,.1);border:1px solid rgba(201,168,76,.25);border-radius:6px;padding:14px 22px;display:inline-block;margin-bottom:20px;}
+.clbl{font-size:10px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-bottom:3px;}
+.ctime{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:var(--gold2);}
+/* HISTORY MODAL */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:1000;overflow-y:auto;padding:20px 12px;}
+.modal-overlay.show{display:block;}
+.modal{background:var(--cream);border-radius:8px;border:1px solid var(--gold);max-width:660px;margin:0 auto;overflow:hidden;animation:cardIn .3s ease;}
+.modal-head{background:linear-gradient(135deg,var(--navy) 0%,#1b2d5a 100%);padding:16px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--gold);}
+.modal-head h3{font-family:'Playfair Display',serif;color:var(--white);font-size:18px;}
+.modal-close{background:transparent;border:1px solid rgba(201,168,76,.4);color:var(--gold);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.modal-body{padding:20px;}
+.hist-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px;}
+.hist-stat{background:linear-gradient(135deg,var(--navy) 0%,#1b2d5a 100%);border:1px solid rgba(201,168,76,.2);border-radius:5px;padding:12px;text-align:center;}
+.snum{font-family:'Playfair Display',serif;font-size:26px;font-weight:900;color:var(--gold);}
+.slbl{font-size:10px;letter-spacing:1.5px;color:rgba(255,255,255,.4);text-transform:uppercase;margin-top:2px;}
+.day-hist-item{background:#fff;border:1px solid #ddd0a8;border-radius:5px;margin-bottom:12px;overflow:hidden;}
+.dhh{background:linear-gradient(90deg,#f3e8c8,#fff);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;border-bottom:1px solid #e8d8a0;}
+.dhh h4{font-family:'Playfair Display',serif;font-size:14px;color:var(--navy);font-weight:700;}
+.dhh .dscore{font-size:12px;font-weight:600;}
+.dhb{display:none;padding:14px;}
+.dhb.open{display:block;}
+.q-review{margin-bottom:14px;padding-bottom:14px;border-bottom:1px dashed #e0d0a0;}
+.q-review:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0;}
+.qr-label{font-size:10px;letter-spacing:2px;color:#9a8a5a;text-transform:uppercase;margin-bottom:5px;}
+.qr-q{font-family:'Playfair Display',serif;font-size:14px;color:var(--navy);margin-bottom:8px;line-height:1.5;}
+.qr-opts{display:flex;flex-direction:column;gap:5px;margin-bottom:8px;}
+.qr-opt{font-size:13px;padding:6px 10px;border-radius:3px;display:flex;align-items:center;gap:7px;}
+.cor{background:#e6f7ed;color:var(--green);border-left:3px solid var(--green);}
+.wro{background:#fdeaea;color:var(--red);border-left:3px solid var(--red);}
+.neu{background:#f5f0e0;color:#6a5a2a;border-left:3px solid #d0c080;}
+.qr-exp{font-size:12px;color:#4a3a1a;font-style:italic;padding:7px 10px;background:rgba(201,168,76,.08);border-left:3px solid var(--gold);border-radius:0 3px 3px 0;line-height:1.6;}
+.no-hist{text-align:center;padding:30px;font-style:italic;color:#9a8a5a;}
+footer{text-align:center;padding:12px;color:rgba(255,255,255,.18);font-size:10px;letter-spacing:2px;border-top:1px solid rgba(201,168,76,.08);position:relative;z-index:1;}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="nec-row">
+    <div class="nec-emblem">NEC</div>
+    <div>
+      <div class="nec-title">NANDHA <span>ENGINEERING</span> COLLEGE</div>
+      <div class="nec-sub">Autonomous · Learn · Serve · Succeed</div>
+    </div>
+  </div>
+  <div class="hunt-pill"><span class="dot"></span><span>Daily Hunt — Grammar Quiz</span></div>
+</header>
+
+<div class="user-bar" id="userBar">
+  <div class="user-info">
+    <div class="user-avatar" id="userAvatar">?</div>
+    <div>
+      <span class="user-name" id="userName">—</span>
+      <span class="user-roll" id="userRoll"></span>
+    </div>
+  </div>
+  <div class="bar-btns">
+    <button class="bar-btn" onclick="openHistory()">📋 My History</button>
+    <button class="bar-btn danger" onclick="logout()">Logout</button>
+  </div>
+</div>
+
+<div class="day-banner" id="dayBanner" style="display:none">
+  <div class="day-left">
+    <div class="day-num" id="dayNum">—</div>
+    <div><div class="day-lbl">Day of Hunt</div><div class="day-date" id="dayDate">—</div></div>
+  </div>
+  <div class="streak-box">
+    <span>🔥</span><span class="streak-n" id="streakN">0</span>
+    <span style="font-size:11px;color:var(--gold);">Streak</span>
+  </div>
+</div>
+
+<div class="prog-wrap" id="progWrap" style="display:none">
+  <span class="prog-txt" id="progTxt">Q 1 of 3</span>
+  <div class="prog-bar"><div class="prog-fill" id="progFill"></div></div>
+  <span class="prog-txt" id="scoreTxt">Score: 0</span>
+</div>
+
+<main>
+  <div id="loginArea"></div>
+  <div id="quizArea"></div>
+  <div class="results" id="resultsScreen"></div>
+  <div class="completed" id="completedScreen"></div>
+</main>
+
+<div class="modal-overlay" id="histModal">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>📋 My Quiz History</h3>
+      <button class="modal-close" onclick="closeHistory()">✕</button>
+    </div>
+    <div class="modal-body" id="histBody"></div>
+  </div>
+</div>
+
+<footer>NANDHA ENGINEERING COLLEGE &nbsp;·&nbsp; 25 Years · Rising Higher Everyday</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// 90 QUESTIONS — 30 days × 3
+// ═══════════════════════════════════════════════════════
+const ALL_Q=[
+  {cat:"Redundant Prepositions",q:"Choose the grammatically correct sentence.",opts:["We will discuss about the new policy.","We will discuss the new policy.","We will discuss on the new policy.","We will discuss regarding the policy."],ans:1,exp:"'Discuss' is transitive — takes its object directly, no preposition needed.",rule:"discuss + object. 'Discuss about X' ✗ → 'Discuss X' ✓"},
+  {cat:"Subject-Verb Agreement",q:"Which sentence is correct?",opts:["The team are playing well.","The team is playing well.","The team was playing good.","The team were playing well."],ans:1,exp:"Collective nouns like 'team','committee','jury' take singular verbs in formal English.",rule:"Collective noun + singular verb → 'The team is' ✓"},
+  {cat:"Articles",q:"Select the correct use of articles.",opts:["She is a honest woman.","She is an honest woman.","She is the honest woman.","She is honest woman."],ans:1,exp:"Use 'an' before a vowel sound. 'Honest' has a silent 'h', so the first sound is vowel 'o'.",rule:"'an' before vowel sounds, 'a' before consonant sounds."},
+  {cat:"Redundant Prepositions",q:"Pick the correct sentence.",opts:["She mentioned about the issue.","She mentioned regarding the issue.","She mentioned the issue.","She mentioned concerning the issue."],ans:2,exp:"'Mention' is transitive. No preposition follows it.",rule:"mention + object. 'Mention about X' ✗ → 'Mention X' ✓"},
+  {cat:"Tense",q:"Which sentence uses tense correctly?",opts:["I have met him yesterday.","I had met him yesterday.","I met him yesterday.","I was meeting him yesterday."],ans:2,exp:"Simple past is used with definite past time words like 'yesterday'.",rule:"Specific past time → Simple Past, not Present Perfect."},
+  {cat:"Confusable Verbs",q:"Choose the correct sentence.",opts:["He suggested me to apply.","He suggested that I apply.","He suggested me for applying.","He suggested to me to apply."],ans:1,exp:"'Suggest' cannot be followed by indirect object + infinitive. Use 'suggest + that-clause' or gerund.",rule:"suggest + that-clause OR gerund. 'Suggest someone to do' ✗"},
+  {cat:"Redundant Prepositions",q:"Select the correct sentence.",opts:["He emphasized on the importance.","He emphasized about the importance.","He emphasized the importance.","He emphasized over the importance."],ans:2,exp:"'Emphasize' is transitive. 'Emphasize on' is a very common error.",rule:"emphasize + object. 'Emphasize on X' ✗ → 'Emphasize X' ✓"},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["She is good in English.","She is good at English.","She is good on English.","She is good for English."],ans:1,exp:"'Good at' is the correct collocation for skill or ability.",rule:"'good at' + subject/skill. 'Good in' ✗ → 'Good at' ✓"},
+  {cat:"Redundant Words",q:"Which sentence avoids redundancy?",opts:["They returned back home.","They came back home.","They went back to home.","They reverted back home."],ans:1,exp:"'Return' already means 'come back'. Adding 'back' is redundant.",rule:"return (not 'return back'), revert (not 'revert back')."},
+  {cat:"Prepositions",q:"Pick the grammatically correct sentence.",opts:["Please approach to the counter.","Please approach at the counter.","Please approach the counter.","Please approach towards the counter."],ans:2,exp:"'Approach' is transitive. 'Approach to' is incorrect.",rule:"approach + object. 'Approach to X' ✗ → 'Approach X' ✓"},
+  {cat:"Tense",q:"Which is correct?",opts:["She has completed the task yesterday.","She had completed the task yesterday.","She completed the task yesterday.","She was completing the task yesterday."],ans:2,exp:"Use simple past with 'yesterday'. Perfect tenses cannot be used with definite past time words.",rule:"'yesterday' always pairs with Simple Past."},
+  {cat:"Articles",q:"Choose the correct sentence.",opts:["He is a university professor.","He is an university professor.","He is the university professor.","He is university professor."],ans:0,exp:"'University' starts with a 'y' sound (consonant), so use 'a'.",rule:"'a' before consonant sounds. 'University' sounds like 'yoo-niversity'."},
+  {cat:"Request/Suggest",q:"Select the correct sentence.",opts:["She requested for a refund.","She requested about a refund.","She requested a refund.","She requested regarding a refund."],ans:2,exp:"'Request' (verb) is transitive — takes its object directly without preposition.",rule:"request (verb) + object. 'Request for X' ✗ → 'Request X' ✓"},
+  {cat:"Subject-Verb Agreement",q:"Which sentence is correct?",opts:["Neither of the students are ready.","Neither of the students is ready.","Neither of the students were ready.","Neither of the students have been ready."],ans:1,exp:"'Neither' takes a singular verb.",rule:"Neither/either + singular verb. 'Neither of them is' ✓"},
+  {cat:"Confusable Words",q:"Choose the correct sentence.",opts:["He borrowed me his pen.","He lent me his pen.","He lend me his pen.","He borrows me his pen."],ans:1,exp:"'Lend' = give temporarily; 'borrow' = receive temporarily.",rule:"lend = give temporarily. borrow = receive temporarily."},
+  {cat:"Prepositions",q:"Pick the correct sentence.",opts:["She is married with a doctor.","She is married by a doctor.","She is married to a doctor.","She is married for a doctor."],ans:2,exp:"'Married to' is the correct collocation.",rule:"married + to (not with, not by)."},
+  {cat:"Tense",q:"Which sentence is correct?",opts:["I am knowing the answer.","I have been knowing the answer.","I know the answer.","I was knowing the answer."],ans:2,exp:"Stative verbs like know, love, believe are not used in continuous tenses.",rule:"Stative verbs (know, love, want, believe) → simple tense only."},
+  {cat:"Redundant Prepositions",q:"Select the correct sentence.",opts:["He resembles to his father.","He resembles his father.","He resembles with his father.","He resembles like his father."],ans:1,exp:"'Resemble' is transitive — takes a direct object without any preposition.",rule:"resemble + object. 'Resemble to X' ✗ → 'Resemble X' ✓"},
+  {cat:"Confusable Words",q:"Choose the correct sentence.",opts:["The news are shocking.","The news is shocking.","The news were shocking.","The news have shocked everyone."],ans:1,exp:"'News' ends in 's' but is uncountable and always takes a singular verb.",rule:"'News' is always singular. 'The news is' ✓"},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["He is angry on me.","He is angry at me.","He is angry by me.","He is angry upon me."],ans:1,exp:"'Angry at/with' are correct. 'Angry on' is incorrect.",rule:"angry at / angry with → both correct. 'Angry on' ✗"},
+  {cat:"Articles",q:"Select the correct sentence.",opts:["Sun rises in the east.","A sun rises in the east.","The sun rises in the east.","An sun rises in the east."],ans:2,exp:"Unique nouns (sun, moon, earth) take the definite article 'the'.",rule:"'the' before unique, one-of-a-kind nouns."},
+  {cat:"Tense",q:"Pick the correct sentence.",opts:["He is here since morning.","He has been here since morning.","He was here since morning.","He had been here since morning."],ans:1,exp:"'Since' with a point of time requires Present Perfect Continuous for ongoing action.",rule:"'since' + point of time → Present Perfect (Continuous)."},
+  {cat:"Redundant Words",q:"Which sentence is free of redundancy?",opts:["Please repeat again.","Please repeat once more.","Please repeat.","Please repeat it once again."],ans:2,exp:"'Repeat' already means to say/do again. Adding 'again' is redundant.",rule:"repeat (not 'repeat again')."},
+  {cat:"Subject-Verb Agreement",q:"Choose the correct sentence.",opts:["Each of the boys are present.","Each of the boys is present.","Each of the boys were present.","Each of the boys have arrived."],ans:1,exp:"'Each' is always singular and takes a singular verb.",rule:"Each/Every + singular verb. 'Each of them is' ✓"},
+  {cat:"Confusable Words",q:"Select the correct sentence.",opts:["He did a grave mistake.","He made a grave mistake.","He committed a grave mistake.","He created a grave mistake."],ans:1,exp:"'Make a mistake' is the standard collocation. 'Do a mistake' is incorrect.",rule:"make a mistake ✓ | do a mistake ✗"},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["She insisted to go.","She insisted for going.","She insisted on going.","She insisted about going."],ans:2,exp:"'Insist on' is the correct collocation when followed by a gerund.",rule:"insist on + gerund. 'Insist to' ✗ → 'Insist on doing' ✓"},
+  {cat:"Tense",q:"Choose the correct sentence.",opts:["By next year, she will complete her degree.","By next year, she will have completed her degree.","By next year, she completes her degree.","By next year, she would complete her degree."],ans:1,exp:"Future Perfect is used for actions completed before a specific future time.",rule:"'by + future time' → Future Perfect (will have + past participle)."},
+  {cat:"Articles",q:"Pick the correct sentence.",opts:["He is best player in team.","He is the best player in the team.","He is a best player in the team.","He is best player in a team."],ans:1,exp:"Superlatives like 'best' always take 'the'. Specific nouns also need 'the'.",rule:"'the' before superlatives and specific nouns."},
+  {cat:"Redundant Prepositions",q:"Which sentence is correct?",opts:["He told to me the truth.","He told me the truth.","He told the truth to me only.","He said to me the truth."],ans:1,exp:"'Tell' takes an indirect object directly without 'to'.",rule:"tell + indirect object (no 'to'). 'Tell to me' ✗ → 'Tell me' ✓"},
+  {cat:"Confusable Words",q:"Select the correct sentence.",opts:["She has less friends now.","She has fewer friends now.","She has little friends now.","She has small friends now."],ans:1,exp:"'Fewer' is used with countable nouns. 'Less' is used with uncountable nouns.",rule:"fewer + countable nouns | less + uncountable nouns."},
+  {cat:"Prepositions",q:"Choose the correct sentence.",opts:["He died of cancer.","He died from cancer.","He died by cancer.","He died due cancer."],ans:0,exp:"'Die of' is used for diseases. 'Die from' is used for injuries or external causes.",rule:"die of + disease | die from + injury/external cause."},
+  {cat:"Tense",q:"Which sentence is correct?",opts:["She reached after the train had left.","She reached after the train left.","She has reached after the train left.","She reached after the train has left."],ans:0,exp:"When two past actions occur, the earlier one uses Past Perfect and the later uses Simple Past.",rule:"Earlier past action → Past Perfect (had + V3)."},
+  {cat:"Subject-Verb Agreement",q:"Pick the correct sentence.",opts:["Mathematics are a difficult subject.","Mathematics is a difficult subject.","Mathematics were a difficult subject.","Mathematics have been difficult."],ans:1,exp:"Subjects ending in -ics (mathematics, physics, economics) are treated as singular.",rule:"Mathematics, physics, economics → singular verb."},
+  {cat:"Confusable Words",q:"Select the correct sentence.",opts:["He is an elder than me.","He is older than me.","He is more old than me.","He is eldest than me."],ans:1,exp:"'Elder' is used only within a family. 'Older' is the general comparative for age.",rule:"older than → general comparison. elder → family only."},
+  {cat:"Redundant Words",q:"Which sentence avoids redundancy?",opts:["The end result was good.","The final result was good.","The result was good.","The last final result was good."],ans:2,exp:"'End result' is redundant — a result is by nature an end product.",rule:"result (not 'end result', not 'final result')."},
+  {cat:"Prepositions",q:"Choose the correct sentence.",opts:["She is afraid from dogs.","She is afraid of dogs.","She is afraid by dogs.","She is afraid for dogs."],ans:1,exp:"'Afraid of' is the correct collocation to express fear.",rule:"afraid of ✓ | afraid from ✗"},
+  {cat:"Articles",q:"Which sentence is correct?",opts:["He plays a piano.","He plays an piano.","He plays piano.","He plays the piano."],ans:3,exp:"Musical instruments take 'the' when referring to the activity of playing them.",rule:"play + the + instrument. 'He plays the guitar' ✓"},
+  {cat:"Tense",q:"Select the correct sentence.",opts:["I am living here for five years.","I live here for five years.","I have been living here for five years.","I was living here for five years."],ans:2,exp:"Present Perfect Continuous is used for actions that started in the past and continue, especially with 'for'.",rule:"'for' + duration (ongoing) → Present Perfect Continuous."},
+  {cat:"Confusable Words",q:"Pick the correct sentence.",opts:["Advice me on this matter.","Advise me on this matter.","Advise me about this matter.","Advice me about this matter."],ans:1,exp:"'Advise' is the verb. 'Advice' is the noun. 'Advice me' is incorrect.",rule:"advise (verb) | advice (noun). 'Please advise me' ✓"},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["He is senior than me.","He is senior from me.","He is senior to me.","He is more senior than me."],ans:2,exp:"Adjectives like senior, junior, superior, inferior take 'to', not 'than'.",rule:"senior/junior/superior/inferior + to (not 'than')."},
+  {cat:"Subject-Verb Agreement",q:"Choose the correct sentence.",opts:["A number of students was absent.","A number of students were absent.","The number of students were absent.","The number of students have increased."],ans:1,exp:"'A number of' = many → plural verb. 'The number of' → singular verb.",rule:"a number of + plural verb | the number of + singular verb."},
+  {cat:"Redundant Words",q:"Select the sentence without errors.",opts:["She is a widow woman.","She is widowed woman.","She is a widow.","She is widow."],ans:2,exp:"'Widow' already implies 'woman'. 'Widow woman' is redundant.",rule:"widow (not 'widow woman') | widower (not 'widower man')."},
+  {cat:"Confusable Words",q:"Pick the correct sentence.",opts:["The price of onions have risen.","The price of onions has risen.","The prices of onion has risen.","The price of onions are rising."],ans:1,exp:"The subject is 'price' (singular). The verb agrees with the real subject.",rule:"Verb agrees with subject, not the noun in prepositional phrase."},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["I am fond about music.","I am fond for music.","I am fond of music.","I am fond in music."],ans:2,exp:"'Fond of' is the correct collocation.",rule:"fond of ✓ | fond about ✗"},
+  {cat:"Tense",q:"Choose the correct sentence.",opts:["If it will rain, I will stay home.","If it rains, I will stay home.","If it rained, I will stay home.","If it would rain, I will stay home."],ans:1,exp:"In first conditional sentences, use Simple Present in the 'if-clause' and Simple Future in main clause.",rule:"If + Simple Present → will + base verb (First Conditional)."},
+  {cat:"Articles",q:"Select the correct sentence.",opts:["She wants to become doctor.","She wants to become a doctor.","She wants to become the doctor.","She wants to become an doctor."],ans:1,exp:"Use 'a' before professions/roles when mentioned for the first time or in general.",rule:"'a/an' before professions in general reference."},
+  {cat:"Redundant Prepositions",q:"Which sentence is correct?",opts:["He ordered for a coffee.","He ordered about a coffee.","He ordered a coffee.","He ordered regarding a coffee."],ans:2,exp:"'Order' as a transitive verb takes its object directly. 'Order for' is incorrect.",rule:"order + object. 'Order for X' ✗ → 'Order X' ✓"},
+  {cat:"Subject-Verb Agreement",q:"Pick the correct sentence.",opts:["Bread and butter are my breakfast.","Bread and butter is my breakfast.","Bread and butter were my breakfast.","Bread and butter have been my breakfast."],ans:1,exp:"When two things are considered as one unit, they take a singular verb.",rule:"Combined/inseparable pairs → singular verb."},
+  {cat:"Confusable Words",q:"Choose the correct sentence.",opts:["He has a lot of homeworks.","He has a lot of homework.","He has lot of homework.","He has lots of homeworks."],ans:1,exp:"'Homework' is an uncountable noun — it has no plural form.",rule:"homework (uncountable) → no 's'. 'Homeworks' ✗"},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["She congratulated me for my success.","She congratulated me on my success.","She congratulated me about my success.","She congratulated me of my success."],ans:1,exp:"'Congratulate on' is the correct collocation.",rule:"congratulate + on. 'Congratulate for' ✗ → 'Congratulate on' ✓"},
+  {cat:"Tense",q:"Select the correct sentence.",opts:["He has gone to school since Monday.","He has been going to school since Monday.","He goes to school since Monday.","He went to school since Monday."],ans:1,exp:"Present Perfect Continuous with 'since' indicates a repeated/ongoing action from a specific point.",rule:"since + point in time → Present Perfect (Continuous)."},
+  {cat:"Confusable Words",q:"Pick the correct sentence.",opts:["She did her best to rise the standard.","She did her best to raise the standard.","She did her best to arise the standard.","She did her best to raze the standard."],ans:1,exp:"'Raise' means to lift/increase something (transitive). 'Rise' is intransitive.",rule:"raise + object (transitive). 'Rise' has no object (intransitive)."},
+  {cat:"Articles",q:"Which sentence is correct?",opts:["He was the first to arrive.","He was a first to arrive.","He was first to arrive.","He was an first to arrive."],ans:0,exp:"Ordinal numbers (first, second, last) take 'the' when referring to specific order.",rule:"'the' before ordinals: the first, the second, the last."},
+  {cat:"Subject-Verb Agreement",q:"Choose the correct sentence.",opts:["Five hundred rupees are a big amount.","Five hundred rupees is a big amount.","Five hundred rupees were a big amount.","Five hundred rupees have been a big amount."],ans:1,exp:"When a sum of money or measurement is considered as a whole, it takes a singular verb.",rule:"Amount/distance/time as a unit → singular verb."},
+  {cat:"Prepositions",q:"Select the correct sentence.",opts:["He is addicted of smoking.","He is addicted for smoking.","He is addicted to smoking.","He is addicted in smoking."],ans:2,exp:"'Addicted to' is the correct collocation.",rule:"addicted to ✓ | addicted of / for ✗"},
+  {cat:"Redundant Words",q:"Which sentence is correct?",opts:["They connected together as a team.","They cooperated together.","They worked together as a team.","They collaborated together."],ans:2,exp:"'Collaborate' and 'cooperate' already imply togetherness. Adding 'together' is redundant.",rule:"collaborated (not 'collaborated together')."},
+  {cat:"Tense",q:"Pick the correct sentence.",opts:["He will call when he will arrive.","He will call when he arrives.","He will call when he arrived.","He will call when he had arrived."],ans:1,exp:"In time clauses (when, after, before, until), use Simple Present even when main clause has future tense.",rule:"Time clause (when/after/before) → Simple Present, not Future."},
+  {cat:"Confusable Words",q:"Choose the correct sentence.",opts:["He was hanged by a rope.","He was hung by a rope.","He was hung with rope.","He was hanged with a noose."],ans:3,exp:"'Hanged' is used specifically for execution by hanging. 'Hung' is used for objects.",rule:"hanged = executed | hung = suspended (objects)."},
+  {cat:"Articles",q:"Which sentence is correct?",opts:["He returned after hour.","He returned after a hour.","He returned after an hour.","He returned after the hour."],ans:2,exp:"'Hour' starts with a silent 'h', so its first sound is a vowel. Use 'an'.",rule:"'an' before vowel sounds: 'an hour', 'an honest man'."},
+  {cat:"Subject-Verb Agreement",q:"Select the correct sentence.",opts:["Either he or his friends is responsible.","Either he or his friends are responsible.","Either he or his friends was responsible.","Either he or his friends has been responsible."],ans:1,exp:"When subjects are joined by 'either...or', the verb agrees with the subject closest to it.",rule:"either...or → verb agrees with the nearer subject."},
+  {cat:"Redundant Prepositions",q:"Pick the correct sentence.",opts:["She described about her trip.","She described her trip.","She described regarding her trip.","She described concerning her trip."],ans:1,exp:"'Describe' is transitive — no preposition needed after it.",rule:"describe + object. 'Describe about X' ✗ → 'Describe X' ✓"},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["He is interested for cricket.","He is interested about cricket.","He is interested in cricket.","He is interested on cricket."],ans:2,exp:"'Interested in' is the correct collocation.",rule:"interested in ✓ | interested for / about ✗"},
+  {cat:"Tense",q:"Choose the correct sentence.",opts:["Scarcely had she slept when the alarm rang.","Scarcely she had slept when the alarm rang.","Scarcely had she slept when the alarm had rung.","Scarcely she slept when the alarm rang."],ans:0,exp:"Inversion is required after negative adverbs like 'scarcely', 'hardly'. Had + subject + V3.",rule:"Scarcely/Hardly + had + subject + V3 + when + Simple Past."},
+  {cat:"Confusable Words",q:"Select the correct sentence.",opts:["He has a great deal of friends.","He has a large number of friends.","He has a large amount of friends.","He has a great deal amount of friends."],ans:1,exp:"'A large number of' is for countable nouns. 'A great deal of' is for uncountable nouns.",rule:"a large number of + countable | a great deal of + uncountable."},
+  {cat:"Articles",q:"Pick the correct sentence.",opts:["Rich are always happy.","The rich are not always happy.","A rich are not always happy.","An rich are not always happy."],ans:1,exp:"'The + adjective' refers to an entire class of people (the rich, the poor, the elderly).",rule:"the + adjective = entire class of people."},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["She suffers with headaches.","She suffers for headaches.","She suffers by headaches.","She suffers from headaches."],ans:3,exp:"'Suffer from' is the correct collocation for illness and pain.",rule:"suffer from + illness/problem ✓"},
+  {cat:"Tense",q:"Choose the correct sentence.",opts:["I wish I have a car.","I wish I had a car.","I wish I will have a car.","I wish I would have a car."],ans:1,exp:"After 'I wish', use Simple Past to express an unreal present desire.",rule:"I wish + Simple Past → unreal present wish."},
+  {cat:"Redundant Words",q:"Select the correct sentence.",opts:["He gave a free gift to me.","He gave a complimentary gift.","He gave me a gift.","He gave me a free complimentary gift."],ans:2,exp:"'Gift' and 'free' are redundant together — a gift is by definition free.",rule:"gift (not 'free gift')."},
+  {cat:"Confusable Words",q:"Pick the correct sentence.",opts:["She comprises of three departments.","The company comprises of three departments.","The company comprises three departments.","Three departments comprise of the company."],ans:2,exp:"'Comprise' means 'consist of' — it is NOT followed by 'of'. The whole comprises the parts.",rule:"comprise (not 'comprise of'). The whole comprises the parts."},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["He is confident on his abilities.","He is confident of his abilities.","He is confident about his abilities.","Both B and C are correct."],ans:3,exp:"Both 'confident of' and 'confident about' are acceptable collocations.",rule:"confident of / confident about → both correct."},
+  {cat:"Subject-Verb Agreement",q:"Choose the correct sentence.",opts:["The jury have given its verdict.","The jury has given its verdict.","The jury are giving their verdict.","The jury were giving their verdict."],ans:1,exp:"'Jury' is a collective noun and takes a singular verb in formal English.",rule:"Collective nouns (jury, committee, class) + singular verb."},
+  {cat:"Tense",q:"Select the correct sentence.",opts:["He has joined the company last year.","He had joined the company last year.","He joined the company last year.","He was joining the company last year."],ans:2,exp:"Simple Past is used with a definite past time reference like 'last year'.",rule:"'last year / month / week' → Simple Past."},
+  {cat:"Confusable Words",q:"Pick the correct sentence.",opts:["He lay the book on the table.","He laid the book on the table.","He lied the book on the table.","He lain the book on the table."],ans:1,exp:"'Lay' (to place) is transitive. Its past tense is 'laid'. 'Lie' (to recline) is intransitive.",rule:"lay → laid (past) | lie → lay (past). 'Lay' takes an object."},
+  {cat:"Articles",q:"Which sentence is correct?",opts:["He is in hospital.","He is in the hospital.","He is at hospital.","He is at the hospital."],ans:0,exp:"In British English, 'in hospital' (as a patient) uses no article.",rule:"British: in hospital / at school / at university (no article)."},
+  {cat:"Redundant Prepositions",q:"Choose the correct sentence.",opts:["I need to cope up with the pressure.","I need to cope with the pressure.","I need to cope up for the pressure.","I need to cope about the pressure."],ans:1,exp:"'Cope with' is the correct collocation. 'Cope up with' is commonly used but grammatically incorrect.",rule:"cope with ✓ | 'cope up with' ✗"},
+  {cat:"Tense",q:"Select the correct sentence.",opts:["Unless you won't study, you will fail.","Unless you don't study, you will fail.","Unless you study, you will fail.","Unless you will study, you won't fail."],ans:2,exp:"'Unless' already contains the negative meaning ('if not'). Do not add 'not' or 'won't' with it.",rule:"unless = if...not. Never use 'unless...not' together."},
+  {cat:"Confusable Words",q:"Pick the correct sentence.",opts:["He is too weak to not lift it.","He is too weak to lift it.","He is very weak to lift it.","He is so weak to lift it."],ans:1,exp:"'Too...to' already has a negative implication. Adding 'not' creates a double negative.",rule:"too + adjective + to + verb (no 'not' needed)."},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["She is responsible of the project.","She is responsible about the project.","She is responsible for the project.","She is responsible on the project."],ans:2,exp:"'Responsible for' is the correct collocation.",rule:"responsible for ✓ | responsible of ✗"},
+  {cat:"Articles",q:"Choose the correct sentence.",opts:["She is a M.A. in English.","She is an M.A. in English.","She is the M.A. in English.","She is M.A. in English."],ans:1,exp:"M.A. is pronounced 'em-ay', starting with a vowel sound. So 'an' is used.",rule:"'an' before acronyms starting with vowel sounds: an M.A., an MLA, an IAS officer."},
+  {cat:"Subject-Verb Agreement",q:"Select the correct sentence.",opts:["None of the students have submitted.","None of the students has submitted.","None of the students had submitted.","None of the students is submitted."],ans:1,exp:"'None' is treated as singular in formal English and takes a singular verb.",rule:"None = not one → singular verb (formal usage)."},
+  {cat:"Redundant Prepositions",q:"Pick the correct sentence.",opts:["He entered into the room.","He entered in the room.","He entered the room.","He entered to the room."],ans:2,exp:"'Enter' is transitive and takes its object directly. 'Enter into' is used only for agreements.",rule:"enter + place (no preposition). 'Enter into' = used for agreements only."},
+  {cat:"Tense",q:"Which sentence is correct?",opts:["She will be completing her degree by June.","She will complete her degree by June.","She will have completed her degree by June.","She completes her degree by June."],ans:2,exp:"Future Perfect expresses an action that will be completed by a certain point in the future.",rule:"will have + V3 → Future Perfect (completed before a future point)."},
+  {cat:"Confusable Words",q:"Choose the correct sentence.",opts:["He has less books than her.","He has fewer books than her.","He has little books than her.","He has small number of books than her."],ans:1,exp:"'Fewer' is for countable nouns (books). 'Less' is for uncountable nouns.",rule:"fewer + countable (books, people) | less + uncountable (water, time)."},
+  {cat:"Prepositions",q:"Select the correct sentence.",opts:["He agreed on my proposal.","He agreed with my proposal.","He agreed to my proposal.","He agreed for my proposal."],ans:2,exp:"'Agree to' a proposal or plan. 'Agree with' a person or an opinion.",rule:"agree to + plan/proposal | agree with + person/opinion."},
+  {cat:"Redundant Words",q:"Pick the correct sentence.",opts:["Please write your biography yourself.","Please write your own autobiography.","Please write your autobiography yourself.","Please write your own autobiography by yourself."],ans:1,exp:"'Autobiography' already means a self-written biography. Adding 'own' or 'yourself' is redundant.",rule:"autobiography = written by the subject (no need for 'own/yourself')."},
+  {cat:"Articles",q:"Which sentence is correct?",opts:["Honest is best policy.","Honesty is the best policy.","Honesty is a best policy.","Honesty is best policy."],ans:1,exp:"Superlatives require 'the'. Proverbs use 'the best'.",rule:"'the' before superlatives. Proverbs use 'the best'."},
+  {cat:"Tense",q:"Choose the correct sentence.",opts:["It is time you go to bed.","It is time you went to bed.","It is time you should go to bed.","It is time you will go to bed."],ans:1,exp:"After 'It is time', use Simple Past (subjunctive) to express that something should be done now.",rule:"It is time + Simple Past (subjunctive). 'It is time you went' ✓"},
+  {cat:"Confusable Words",q:"Select the correct sentence.",opts:["He was too much tired to walk.","He was too tired to walk.","He was very much tired to walk.","He was much tired to walk."],ans:1,exp:"'Too + adjective' is correct. 'Too much tired' is incorrect.",rule:"too + adjective (not 'too much + adjective')."},
+  {cat:"Prepositions",q:"Which sentence is correct?",opts:["She is eligible of the post.","She is eligible about the post.","She is eligible for the post.","She is eligible to the post."],ans:2,exp:"'Eligible for' is the correct collocation.",rule:"eligible for ✓ | eligible of ✗"},
+  {cat:"Redundant Prepositions",q:"Pick the correct sentence.",opts:["He paid attention on the lecture.","He paid attention for the lecture.","He paid attention to the lecture.","He paid attention at the lecture."],ans:2,exp:"'Pay attention to' is the correct collocation.",rule:"pay attention to ✓ | pay attention on ✗"}
+];
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+const QUIZ_START=new Date('2024-01-01');
+function getDayIdx(){
+  const now=new Date();now.setHours(0,0,0,0);
+  const s=new Date(QUIZ_START);s.setHours(0,0,0,0);
+  return Math.max(0,Math.min(Math.floor((now-s)/86400000),29));
+}
+function todayStr(){return new Date().toDateString();}
+function fmtDate(d){const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`;}
+function getUsers(){try{return JSON.parse(localStorage.getItem('nec_users')||'{}');}catch{return {};}}
+function saveUsers(u){localStorage.setItem('nec_users',JSON.stringify(u));}
+function getSession(){try{return JSON.parse(sessionStorage.getItem('nec_session')||'null');}catch{return null;}}
+function setSession(u){sessionStorage.setItem('nec_session',JSON.stringify(u));}
+function clearSession(){sessionStorage.removeItem('nec_session');}
+function getUserData(uid){const u=getUsers();return u[uid]||{name:'',roll:'',streak:0,lastDate:'',history:{}};}
+function saveUserData(uid,data){const u=getUsers();u[uid]=data;saveUsers(u);}
+function updateStreak(uid){
+  const d=getUserData(uid);
+  const today=todayStr();
+  const yest=new Date();yest.setDate(yest.getDate()-1);
+  if(d.lastDate===today)return d.streak;
+  const n=d.lastDate===yest.toDateString()?d.streak+1:1;
+  d.streak=n;d.lastDate=today;saveUserData(uid,d);return n;
+}
+function hasDoneToday(uid){const d=getUserData(uid);return !!(d.history&&d.history[todayStr()]&&d.history[todayStr()].done);}
+function saveDayResult(uid,dIdx,sc,ans){
+  const d=getUserData(uid);if(!d.history)d.history={};
+  const qs=ALL_Q.slice(dIdx*3,dIdx*3+3);
+  d.history[todayStr()]={done:true,date:todayStr(),dayNum:dIdx+1,score:sc,answers:ans,
+    questions:qs.map((q,i)=>({cat:q.cat,q:q.q,opts:q.opts,ans:q.ans,exp:q.exp,rule:q.rule,userAns:ans[i]}))};
+  saveUserData(uid,d);
+}
+function show(id){const e=document.getElementById(id);if(e)e.style.display='';}
+function hide(id){const e=document.getElementById(id);if(e)e.style.display='none';}
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let CU=null; // current user {uid,name,roll}
+let cur=0,score=0,uAns=[];
+const dayIdx=getDayIdx();
+const TQS=ALL_Q.slice(dayIdx*3,dayIdx*3+3);
+
+window.onload=function(){
+  const s=getSession();
+  if(s){CU=s;showApp();}else{showLogin();}
+};
+
+// ═══════════════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════════════
+function showLogin(){
+  hide('userBar');hide('dayBanner');hide('progWrap');
+  document.getElementById('loginArea').innerHTML=`
+    <div class="login-screen">
+      <div class="login-card">
+        <div class="login-head">
+          <h2>🎓 Login to Begin</h2>
+          <p>Your scores & history are saved automatically</p>
+        </div>
+        <div class="login-body">
+          <div class="field">
+            <label>Full Name</label>
+            <input type="text" id="inName" placeholder="e.g. Arun Kumar" />
+          </div>
+          <div class="field">
+            <label>Roll Number</label>
+            <input type="text" id="inRoll" placeholder="e.g. 22CSE001" onkeydown="if(event.key==='Enter')doLogin()" />
+          </div>
+          <button class="login-btn" onclick="doLogin()">START TODAY'S QUIZ →</button>
+          <div class="login-err" id="loginErr">Please enter both Name and Roll Number.</div>
+          <p class="login-note">📊 Your daily scores, streaks and mistake history<br>are all saved — login anytime to review them!</p>
+        </div>
+      </div>
+    </div>`;
+}
+
+function doLogin(){
+  const name=(document.getElementById('inName').value||'').trim();
+  const roll=(document.getElementById('inRoll').value||'').trim().toUpperCase();
+  if(!name||!roll){document.getElementById('loginErr').classList.add('show');return;}
+  const users=getUsers();
+  if(!users[roll]){users[roll]={name,roll,streak:0,lastDate:'',history:{}};}
+  else{users[roll].name=name;}
+  saveUsers(users);
+  CU={uid:roll,name,roll};
+  setSession(CU);
+  showApp();
+}
+
+function logout(){
+  if(!confirm('Logout? Your progress is safely saved.'))return;
+  clearSession();CU=null;
+  document.getElementById('quizArea').innerHTML='';
+  document.getElementById('resultsScreen').className='results';
+  document.getElementById('completedScreen').className='completed';
+  cur=0;score=0;uAns=[];
+  showLogin();
+}
+
+// ═══════════════════════════════════════════════════════
+// APP
+// ═══════════════════════════════════════════════════════
+function showApp(){
+  document.getElementById('loginArea').innerHTML='';
+  show('userBar');
+  document.getElementById('userBar').classList.add('show');
+  document.getElementById('userAvatar').textContent=CU.name.charAt(0).toUpperCase();
+  document.getElementById('userName').textContent=CU.name;
+  document.getElementById('userRoll').textContent=`[${CU.roll}]`;
+  show('dayBanner');show('progWrap');
+  document.getElementById('dayNum').textContent=`Day ${dayIdx+1}`;
+  document.getElementById('dayDate').textContent=fmtDate(new Date());
+  document.getElementById('streakN').textContent=updateStreak(CU.uid);
+  updateProg();
+  hasDoneToday(CU.uid)?showCompleted():renderQ();
+}
+
+// ═══════════════════════════════════════════════════════
+// QUIZ
+// ═══════════════════════════════════════════════════════
+function updateProg(){
+  document.getElementById('progFill').style.width=(cur/3*100)+'%';
+  document.getElementById('progTxt').textContent=cur<3?`Q ${cur+1} of 3`:'Done!';
+  document.getElementById('scoreTxt').textContent=`Score: ${score}`;
+}
+
+function renderQ(){
+  document.getElementById('resultsScreen').className='results';
+  document.getElementById('completedScreen').className='completed';
+  if(cur>=3){showResults();return;}
+  updateProg();
+  const q=TQS[cur];const L=['A','B','C','D'];
+  document.getElementById('quizArea').innerHTML=`
+    <div class="quiz-card">
+      <div class="card-top">
+        <span class="q-counter">Question ${cur+1} of 3</span>
+        <span class="cat-tag">${q.cat}</span>
+      </div>
+      <div class="q-body">
+        <p class="q-text">${q.q}</p>
+        <p class="q-hint">Select the best answer — you cannot go back</p>
+        <div class="options">
+          ${q.opts.map((o,i)=>`<button class="opt-btn" onclick="pick(${i})" id="o${i}"><span class="opt-lbl">${L[i]}</span><span>${o}</span></button>`).join('')}
+        </div>
+        <div class="feedback" id="fb"><div class="fb-head" id="fbH"></div><div class="fb-body" id="fbB"></div></div>
+      </div>
+      <div class="card-foot">
+        <button class="next-btn" id="nxt" onclick="nextQ()">${cur<2?'Next Question →':'View Results →'}</button>
+      </div>
+    </div>`;
+}
+
+function pick(chosen){
+  const q=TQS[cur];
+  document.querySelectorAll('.opt-btn').forEach(b=>b.disabled=true);
+  const ok=chosen===q.ans;uAns.push(chosen);if(ok)score++;
+  document.getElementById('o'+chosen).classList.add(ok?'correct':'wrong');
+  if(!ok)document.getElementById('o'+q.ans).classList.add('correct');
+  const fb=document.getElementById('fb');
+  fb.className='feedback show '+(ok?'ok':'bad');
+  document.getElementById('fbH').innerHTML=ok?'✓ &nbsp;Correct! Excellent.':`✗ &nbsp;Incorrect — correct answer is (${['A','B','C','D'][q.ans]})`;
+  document.getElementById('fbB').innerHTML=q.exp+`<span class="rule-chip">📌 ${q.rule}</span>`;
+  document.getElementById('scoreTxt').textContent=`Score: ${score}`;
+  document.getElementById('nxt').classList.add('show');
+}
+
+function nextQ(){cur++;renderQ();}
+
+function showResults(){
+  saveDayResult(CU.uid,dayIdx,score,uAns);
+  document.getElementById('quizArea').innerHTML='';
+  document.getElementById('progFill').style.width='100%';
+  document.getElementById('progTxt').textContent='Complete!';
+  const pct=Math.round(score/3*100);
+  let g,msg;
+  if(score===3){g='A';msg='Perfect! All 3 correct. Truly fastidious grammar skills!';}
+  else if(score===2){g='B';msg='Great job! 2/3. Check My History to review the one you missed.';}
+  else if(score===1){g='C';msg='1/3. Open My History to study the correct answers and rules.';}
+  else{g='D';msg='Don\'t give up! Open My History to learn from today\'s mistakes.';}
+  const dots=uAns.map((a,i)=>`<div class="rdot ${a===TQS[i].ans?'c':'w'}">${i+1}</div>`).join('');
+  const tmrw=new Date();tmrw.setDate(tmrw.getDate()+1);
+  const rs=document.getElementById('resultsScreen');
+  rs.innerHTML=`
+    <div class="res-ring"><span class="res-score">${score}<span class="res-denom">/3</span></span></div>
+    <h2 class="res-title">Day <span>${dayIdx+1}</span> Complete!</h2>
+    <p class="res-pct">${pct}% accuracy</p>
+    <span class="grade ${g}">${g==='A'?'🏆 Perfect':g==='B'?'👍 Good':g==='C'?'📚 Keep Going':'✏️ Try Harder'}</span>
+    <p class="res-msg">${msg}</p>
+    <div class="dot-row">${dots}</div>
+    <div class="tmrw-box"><p>📅 Next Quiz Unlocks</p><span>Day ${dayIdx+2} on ${fmtDate(tmrw)}</span></div>
+    <div class="res-btns">
+      <button class="hist-btn" onclick="openHistory()">📋 Review History</button>
+      <button class="share-btn" onclick="shareQuiz()">📤 Share</button>
+    </div>`;
+  rs.classList.add('show');
+}
+
+function showCompleted(){
+  document.getElementById('quizArea').innerHTML='';
+  document.getElementById('progFill').style.width='100%';
+  document.getElementById('progTxt').textContent='Done today!';
+  function cd(){
+    const now=new Date(),mid=new Date(now);mid.setHours(24,0,0,0);
+    const d=mid-now;
+    return `${String(Math.floor(d/3600000)).padStart(2,'0')}:${String(Math.floor(d%3600000/60000)).padStart(2,'0')}:${String(Math.floor(d%60000/1000)).padStart(2,'0')}`;
+  }
+  const cs=document.getElementById('completedScreen');
+  cs.innerHTML=`
+    <div class="check-icon">✅</div>
+    <h2 class="comp-title">Day <span>${dayIdx+1}</span> Done!</h2>
+    <p class="comp-msg">You've already completed today's quiz, ${CU.name}!<br>Come back tomorrow for 3 new questions.</p>
+    <div class="countdown-box"><div class="clbl">⏳ Next Quiz In</div><div class="ctime" id="cdT">${cd()}</div></div>
+    <div class="res-btns">
+      <button class="hist-btn" onclick="openHistory()">📋 Review History</button>
+      <button class="share-btn" onclick="shareQuiz()">📤 Share</button>
+    </div>`;
+  cs.classList.add('show');
+  setInterval(()=>{const e=document.getElementById('cdT');if(e)e.textContent=cd();},1000);
+}
+
+// ═══════════════════════════════════════════════════════
+// HISTORY
+// ═══════════════════════════════════════════════════════
+function openHistory(){
+  const d=getUserData(CU.uid);
+  const hist=d.history||{};
+  const keys=Object.keys(hist).sort((a,b)=>new Date(b)-new Date(a));
+  let total=keys.length,correct=0,wrong=0;
+  keys.forEach(k=>{correct+=hist[k].score;wrong+=(3-hist[k].score);});
+  const L=['A','B','C','D'];
+  let body=`
+    <div class="hist-summary">
+      <div class="hist-stat"><div class="snum">${total}</div><div class="slbl">Days Played</div></div>
+      <div class="hist-stat"><div class="snum">${correct}</div><div class="slbl">Correct</div></div>
+      <div class="hist-stat"><div class="snum">${wrong}</div><div class="slbl">Mistakes</div></div>
+    </div>`;
+  if(!keys.length){
+    body+=`<div class="no-hist">No history yet. Complete your first quiz to see results here!</div>`;
+  } else {
+    keys.forEach((k,idx)=>{
+      const e=hist[k];
+      const sc=e.score;
+      const sc_color=sc===3?'#1c7a4a':sc===2?'#1a6fa0':sc===1?'#c47a1a':'#b83232';
+      const sc_icon=sc===3?'🏆':sc===2?'👍':sc===1?'📚':'✏️';
+      let qHtml='';
+      (e.questions||[]).forEach((q,qi)=>{
+        const ua=q.userAns;
+        const optsH=q.opts.map((o,oi)=>{
+          let cls='neu';
+          if(oi===q.ans)cls='cor';
+          else if(oi===ua&&ua!==q.ans)cls='wro';
+          const icon=oi===q.ans?'✓ Correct':oi===ua&&ua!==q.ans?'✗ Your answer':'';
+          return `<div class="qr-opt ${cls}"><strong>${L[oi]}</strong>&nbsp;${o}${icon?` — <em>${icon}</em>`:''}`;
+        }).join('');
+        qHtml+=`
+          <div class="q-review">
+            <div class="qr-label">${q.cat} &nbsp;·&nbsp; Q${qi+1} &nbsp;·&nbsp; ${ua===q.ans?'✅ Correct':'❌ Wrong'}</div>
+            <p class="qr-q">${q.q}</p>
+            <div class="qr-opts">${optsH}</div>
+            <div class="qr-exp">💡 ${q.exp}<br><em>📌 ${q.rule}</em></div>
+          </div>`;
+      });
+      body+=`
+        <div class="day-hist-item">
+          <div class="dhh" onclick="toggleDay('dh${idx}')">
+            <div><h4>Day ${e.dayNum} &nbsp;<span style="font-size:11px;color:#b0a070;font-weight:400">${e.date}</span></h4></div>
+            <div class="dscore" style="color:${sc_color}">${sc}/3 &nbsp;${sc_icon}</div>
+          </div>
+          <div class="dhb" id="dh${idx}">${qHtml}</div>
+        </div>`;
+    });
+  }
+  document.getElementById('histBody').innerHTML=body;
+  document.getElementById('histModal').classList.add('show');
+}
+function toggleDay(id){document.getElementById(id).classList.toggle('open');}
+function closeHistory(){document.getElementById('histModal').classList.remove('show');}
+function shareQuiz(){
+  const url=window.location.href;
+  const txt=`🎓 NEC Daily Hunt – Day ${dayIdx+1} Grammar Quiz!\n📚 Test your English grammar skills daily!\n👉 ${url}\n\nNandha Engineering College 🏛️`;
+  window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`,'_blank');
+}
+</script>
+</body>
+</html>
